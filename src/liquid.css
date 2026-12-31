@@ -1,0 +1,536 @@
+@source "./liquid";
+
+@property --ui-glass-bend {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+@property --ui-glass-bezel {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+/** How much glass a thumb is now: 0 is solid. */
+@property --ui-glass-on {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+@property --ui-glass-solid {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
+/** How far a drop, and the thumb under it, reach past their place now. */
+@property --ui-glass-grow {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+/** Not handed down: what stands on glass has a lens of its own, or none. */
+@property --_ui-glass-lens {
+  syntax: "*";
+  inherits: false;
+}
+
+@layer base {
+  :root {
+    --ui-glass-lenses: 16;
+    --ui-glass-tint: oklch(1 0 0 / 0.15);
+    --ui-glass-tint-hover: oklch(1 0 0 / 0.36);
+    --ui-glass-tint-floating: oklch(1 0 0 / 0.36);
+    /* Darker than the glass around it: the chosen part lies white in a tray. */
+    --ui-glass-track: oklch(0.81 0 0 / 0.19);
+    --ui-glass-groove: oklch(0 0 0 / 0.12);
+    --ui-glass-rest: oklch(1 0 0 / 0.92);
+    --ui-glass-knob: oklch(1 0 0);
+    --ui-glass-shadow-knob:
+      0 0 0 0.5px oklch(0 0 0 / 0.07), 0 1px 2px oklch(0 0 0 / 0.1),
+      0 4px 10px -1px oklch(0 0 0 / 0.16);
+    --ui-glass-shadow-rest:
+      0 0 0 0.5px oklch(0 0 0 / 0.05), 0 1px 2px oklch(0 0 0 / 0.07),
+      0 3px 8px -2px oklch(0 0 0 / 0.12);
+    /* Half a control's height: controls are capsules, and panels follow. */
+    --ui-glass-radius-xs: calc(var(--spacing-ui-xs) / 2);
+    --ui-glass-radius-sm: calc(var(--spacing-ui-sm) / 2);
+    --ui-glass-radius-md: calc(var(--spacing-ui-md) / 2);
+    --ui-glass-radius-lg: calc(var(--spacing-ui-lg) / 2);
+    /* How much of a chosen thing, and of the main action, is its own colour. */
+    --ui-glass-primary: 94%;
+    --ui-glass-accent: var(--color-ui-foreground);
+    --ui-glass-light: oklch(1 0 0);
+    --ui-glass-rim: 2.5;
+    /* The light its edge lends to its face. A shadow, as the touch layer lights
+       only what has no picture for a background. */
+    --ui-glass-sheen:
+      inset 0 14px 12px -12px oklch(1 0 0 / 0.18),
+      inset 0 -14px 12px -12px oklch(1 0 0 / 0.18);
+    --ui-glass-sheen-primary:
+      inset 0 14px 12px -12px oklch(1 0 0 / 0.05),
+      inset 0 -14px 12px -12px oklch(1 0 0 / 0.05);
+    --ui-glass-shadow:
+      0 0 0 0.5px oklch(0 0 0 / 0.12), 0 2px 8px oklch(0 0 0 / 0.04);
+    --ui-glass-shadow-floating:
+      0 0 0 0.5px oklch(0 0 0 / 0.1), 0 8px 32px -4px oklch(0 0 0 / 0.1),
+      0 24px 64px -20px oklch(0 0 0 / 0.16);
+    /*
+     * Draws what lies behind towards light, so that words can be read on it.
+     * White has to stay white, or glass looks dirty: the brightness is close to
+     * one over what the contrast leaves of white, 0.5 + 0.344 / 2.
+     */
+    --ui-glass-tone: contrast(0.344) brightness(1.473) saturate(2);
+    --ui-glass-glow: oklch(1 0 0 / 0.5);
+    --ui-glass-muted: oklch(0.24 0 0);
+    --ui-glass-danger: oklch(0.355 0.143 27);
+  }
+
+  .ui-dark {
+    --ui-glass-tint: oklch(0.32 0 0 / 0.12);
+    --ui-glass-tint-hover: oklch(0.5 0 0 / 0.28);
+    --ui-glass-tint-floating: oklch(0.26 0 0 / 0.2);
+    --ui-glass-track: oklch(0 0 0 / 0.16);
+    --ui-glass-groove: oklch(1 0 0 / 0.18);
+    --ui-glass-rest: oklch(1 0 0 / 0.14);
+    --ui-glass-shadow-rest: 0 1px 3px oklch(0 0 0 / 0.25);
+    --ui-glass-primary: 95%;
+    --ui-glass-accent: var(--color-ui-foreground);
+    --ui-glass-rim: 1.6;
+    --ui-glass-sheen:
+      inset 0 14px 12px -12px oklch(1 0 0 / 0.05),
+      inset 0 -14px 12px -12px oklch(1 0 0 / 0.05);
+    --ui-glass-sheen-primary:
+      inset 0 14px 12px -12px oklch(1 0 0 / 0.05),
+      inset 0 -14px 12px -12px oklch(1 0 0 / 0.05);
+    --ui-glass-shadow:
+      0 0 0 0.5px oklch(0 0 0 / 0.16), 0 2px 8px oklch(0 0 0 / 0.12);
+    --ui-glass-shadow-floating:
+      0 0 0 0.5px oklch(0 0 0 / 0.25), 0 8px 32px -4px oklch(0 0 0 / 0.3),
+      0 24px 64px -20px oklch(0 0 0 / 0.45);
+    /* Dims what is bright and keeps what is coloured. */
+    --ui-glass-tone: contrast(0.42) brightness(0.48) saturate(4);
+    --ui-glass-glow: oklch(1 0 0 / 0.2);
+    --ui-glass-muted: oklch(0.9 0 0);
+    --ui-glass-danger: oklch(0.93 0.043 22);
+  }
+
+  /* Worked out where they are used, so that a section's own colours count. */
+  * {
+    /* Light on a coloured part is that colour, lighter. White would frame it. */
+    --ui-glass-light-primary: oklch(
+      from var(--color-ui-primary) calc(l + 0.09) c h
+    );
+    --ui-glass-chosen: color-mix(
+      in oklab,
+      var(--color-ui-primary) var(--ui-glass-primary),
+      transparent
+    );
+    --ui-glass-chosen-hover: color-mix(
+      in oklab,
+      var(--color-ui-primary-hover) var(--ui-glass-primary),
+      transparent
+    );
+  }
+}
+
+@layer components {
+  .ui-glass,
+  .ui-glass-sheer,
+  .ui-glass-track,
+  .ui-glass-touch,
+  .ui-glass-round {
+    --radius-ui-xs: var(--ui-glass-radius-xs);
+    --radius-ui-sm: var(--ui-glass-radius-sm);
+    --radius-ui-md: var(--ui-glass-radius-md);
+    --radius-ui-lg: var(--ui-glass-radius-lg);
+  }
+
+  .ui-glass,
+  .ui-glass-sheer {
+    --color-ui-foreground-muted: var(--ui-glass-muted);
+    --color-ui-danger: var(--ui-glass-danger);
+
+    /* From the server or waiting for its lens, it shows the lens's colours. */
+    -webkit-backdrop-filter: var(--ui-glass-tone);
+    backdrop-filter: var(--_ui-glass-lens, var(--ui-glass-tone));
+  }
+
+  /*
+   * A filter ends at whole pixels, so its edge flashes as glass swells. Colour
+   * this strong hides the filter, which can go for as long as that takes.
+   */
+  .ui-glass-lit[style*="transform:"],
+  .ui-glass-lit[data-ui-posed] {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  /* Its own light, and over it what the things beside it throw on it. */
+  .ui-glass,
+  .ui-glass-sheer {
+    background-image: var(--_ui-glass-around, none);
+  }
+
+  .ui-glass-track {
+    --color-ui-foreground-muted: var(--ui-glass-muted);
+    --color-ui-danger: var(--ui-glass-danger);
+  }
+
+  /* The same light as a shadow, for what scrolls and would take a drawn rim along. */
+  .ui-glass,
+  .ui-glass-track {
+    --ui-glass-shadow-edge:
+      inset 0 1px 0.5px -0.5px
+        rgb(
+          from var(--ui-glass-light) r g b /
+            calc(0.1 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+        ),
+      inset 0 -1px 0.5px -0.5px
+        rgb(
+          from var(--ui-glass-light) r g b /
+            calc(0.1 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+        );
+    --ui-glass-shadow-edged:
+      var(--ui-glass-shadow-edge), var(--ui-glass-sheen),
+      var(--ui-glass-shadow-floating);
+  }
+
+  .ui-glass {
+    --ui-glass-tint: var(--ui-glass-tint-floating);
+  }
+
+  /*
+   * What a thumb slides over cannot filter itself: the thumb would then see
+   * nothing beyond it. A layer behind the labels does.
+   */
+  .ui-glass-bed::before {
+    --_ui-glass-lens: inherit;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--ui-glass-track);
+    box-shadow: var(--ui-glass-shadow);
+    -webkit-backdrop-filter: var(--ui-glass-tone);
+    backdrop-filter: var(--_ui-glass-lens, var(--ui-glass-tone));
+    content: "";
+    pointer-events: none;
+  }
+
+  /* It would scroll away with the labels. */
+  .ui-glass-bed[data-scrolls] {
+    background: color-mix(in oklab, var(--color-ui-overlay) 72%, transparent);
+
+    &::before {
+      display: none;
+    }
+  }
+
+  /* Inside glass there is nothing left to bend. */
+  html :is(.ui-glass, .ui-glass-sheer) .ui-glass-sheer {
+    --ui-glass-tint: var(--color-ui-control);
+    --ui-glass-tint-hover: var(--color-ui-control-hover);
+    --ui-glass-tint-floating: var(--color-ui-control);
+    --ui-glass-shadow: 0 0 transparent;
+    --ui-glass-sheen: 0 0 transparent;
+
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  html :is(.ui-glass, .ui-glass-sheer) .ui-glass-bed::before {
+    background: var(--color-ui-control);
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .ui-glass-rim::after,
+  .ui-glass-clear::after,
+  .ui-glass-solid::after {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background:
+      var(--_ui-glass-around-rim, none),
+      conic-gradient(
+        from var(--_ui-glass-light-turn, 0deg),
+        rgb(
+            from var(--ui-glass-light) r g b /
+              calc(0.146 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+          )
+          0deg,
+        rgb(
+            from var(--ui-glass-light) r g b /
+              calc(0.034 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+          )
+          75deg 105deg,
+        rgb(
+            from var(--ui-glass-light) r g b /
+              calc(0.09 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+          )
+          180deg,
+        rgb(
+            from var(--ui-glass-light) r g b /
+              calc(0.034 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+          )
+          255deg 285deg,
+        rgb(
+            from var(--ui-glass-light) r g b /
+              calc(0.146 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+          )
+          360deg
+      );
+    content: "";
+    mask:
+      linear-gradient(#000 0 0) content-box exclude,
+      linear-gradient(#000 0 0);
+    pointer-events: none;
+  }
+
+  /* A box or a ring is lit so only while it is chosen. */
+  .ui-glass-lit:is(button, a, [data-checked], [data-mixed], [data-selected]) {
+    --ui-glass-light: var(--ui-glass-light-primary);
+    --ui-glass-rim: 16;
+    --ui-glass-sheen: var(--ui-glass-sheen-primary);
+  }
+
+  /*
+   * Read off Apple's: lit alike above and below, all along the straight part,
+   * fading as the edge turns, and a thin shade where it stands upright.
+   */
+  .ui-glass-rim::after {
+    --_ui-glass-turn: min(50%, 1.25rem);
+    --_ui-glass-lit: rgb(
+      from var(--ui-glass-light) r g b /
+        calc(0.1 * var(--ui-glass-rim) * var(--_ui-glass-rim-share, 1))
+    );
+
+    background:
+      var(--_ui-glass-around-rim, none),
+      linear-gradient(
+        var(--_ui-glass-lit),
+        oklch(0 0 0 / 0.06) var(--_ui-glass-turn),
+        oklch(0 0 0 / 0.06) calc(100% - var(--_ui-glass-turn)),
+        var(--_ui-glass-lit)
+      );
+  }
+
+  [data-ui-glass-glow] {
+    background-image:
+      radial-gradient(
+        circle var(--_ui-glass-touch-r, 0px) at var(--_ui-glass-touch-x, 0px)
+          var(--_ui-glass-touch-y, 0px),
+        rgb(
+          from var(--ui-glass-glow) r g b /
+            calc(alpha * var(--_ui-glass-touch-a, 0))
+        ),
+        transparent
+      ),
+      var(--_ui-glass-around, linear-gradient(transparent 0 0)),
+      linear-gradient(
+        rgb(
+            from var(--ui-glass-glow) r g b /
+              calc(alpha * 0.3 * var(--_ui-glass-wash, 0))
+          )
+          0 0
+      );
+  }
+
+  .ui-glass-clear,
+  .ui-glass-solid {
+    --ui-glass-thumb: color-mix(
+      in oklab,
+      var(--ui-glass-solid) calc((1 - var(--ui-glass-on)) * 100%),
+      transparent
+    );
+  }
+
+  /*
+   * A drop has no bright ring: its rim mirrors what it stands on, and the light
+   * is only a breath on that.
+   */
+  .ui-glass-clear {
+    --ui-glass-rim: 2.4;
+    --_ui-glass-rim-share: 1;
+  }
+
+  .ui-glass-clear::after {
+    padding: calc(0.5px / (1 + var(--ui-glass-swell, 0) * var(--ui-glass-on)));
+    opacity: var(--ui-glass-on);
+  }
+
+  /* Its thickness: a soft shade a little way in, deepest under the light. */
+  .ui-glass-clear::before {
+    position: absolute;
+    inset: calc(var(--ui-glass-shade, 1.6px) * 1.7);
+    border: var(--ui-glass-shade, 1.6px) solid;
+    border-color: oklch(0 0 0 / 0.42) oklch(0 0 0 / 0.3) oklch(0 0 0 / 0.04);
+    border-radius: inherit;
+    content: "";
+    filter: blur(var(--ui-glass-shade, 1.6px));
+    opacity: var(--ui-glass-on);
+    pointer-events: none;
+  }
+
+  .ui-glass-solid::after {
+    padding: 0.5px;
+    opacity: calc(1 - var(--ui-glass-on));
+  }
+
+  /* Colours the words a drop passes over. */
+  .ui-glass-ink {
+    --_ui-glass-ink: url("#ui-glass-ink");
+
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .ui-dark .ui-glass-ink {
+    --_ui-glass-ink: url("#ui-glass-ink-dark");
+  }
+
+  @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+    html :is(.ui-glass, .ui-glass-sheer),
+    html .ui-glass-bed::before {
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
+}
+
+/*
+ * Out of the layers: a thumb's own transition would leave these out.
+ *
+ * A browser cannot fade a filter that names a lens: it would drop it at once.
+ * So the lens is kept by a name of its own until the thumb is solid again, and
+ * fades with it. At rest there is none, and it costs nothing.
+ */
+html[data-ui-lens] :is(.ui-glass-clear, .ui-glass-solid, .ui-glass-ink) {
+  --_ui-glass-kept: none;
+
+  transition:
+    --ui-glass-on 0.42s cubic-bezier(0.4, 0.1, 0.2, 1),
+    --ui-glass-solid 0.2s,
+    box-shadow 0.42s,
+    --_ui-glass-kept 0s 0.42s allow-discrete;
+
+  &:is([data-pressed], [data-moving], [data-held]) {
+    --ui-glass-on: 1;
+
+    transition:
+      --ui-glass-on 0.32s cubic-bezier(0.3, 1.3, 0.5, 1),
+      --ui-glass-solid 0.2s,
+      box-shadow 0.32s,
+      --_ui-glass-kept 0s;
+  }
+}
+
+/* A lens lifts what is behind the rim, which then needs less light of its own. */
+html[data-ui-lens]
+  :is(.ui-glass, .ui-glass-sheer, .ui-glass-track):not([data-ui-glass-plain]) {
+  --_ui-glass-rim-share: 0.58;
+}
+
+html[data-ui-lens]
+  :is(.ui-glass-drop, .ui-glass-ink, .ui-glass-solid):not(
+    [data-own-motion],
+    [data-scrolls] > *
+  ) {
+  --ui-glass-grow: calc(var(--ui-glass-room, 0px) * var(--ui-glass-on));
+}
+
+/* Laid out at its size, never stretched to it: the lens and the ends of a drop
+   would be stretched too. A drop and its thumb are one body, so they keep one
+   box: a smaller one would show inside the other as they change places. */
+.ui-glass-drop,
+.ui-glass-solid {
+  box-sizing: content-box;
+  margin: calc(-1 * var(--ui-glass-grow));
+  padding: var(--ui-glass-grow);
+}
+
+/* Wider than the thumb, as the drop is, and no taller: words are not. */
+.ui-glass-ink {
+  box-sizing: content-box;
+  margin-inline: calc(-1 * var(--ui-glass-grow));
+  padding-inline: var(--ui-glass-grow);
+}
+
+html[data-ui-lens] .ui-glass-ink {
+  /* With `none` for a name this is no filter at all. */
+  backdrop-filter: var(--_ui-glass-kept) opacity(var(--ui-glass-on));
+
+  &:is([data-pressed], [data-moving]) {
+    --_ui-glass-kept: var(--_ui-glass-ink);
+  }
+}
+
+/* The drop answers a press. Words that shrink as well would look pressed twice. */
+html[data-ui-lens] .ui-glass-words {
+  transform: none !important;
+  translate: none !important;
+  rotate: none !important;
+  scale: none !important;
+}
+
+/* While the drop is out, the accent is where it is, and nowhere else. */
+html[data-ui-lens]
+  .ui-glass-bed:has(> .ui-glass-clear:is([data-pressed], [data-moving]))
+  :is([data-selected], [data-current]) {
+  color: var(--color-ui-foreground);
+}
+
+/* Clear, it has nothing left to cast one with. */
+html[data-ui-lens] .ui-glass-solid:is([data-pressed], [data-moving]) {
+  box-shadow: none;
+}
+
+html[data-ui-lens] .ui-glass-clear {
+  scale: calc(1 + var(--ui-glass-swell, 0) * var(--ui-glass-on));
+  /* The browser moves whole pixels. A quarter of one hides the steps. */
+  backdrop-filter: var(--_ui-glass-kept)
+    blur(calc(0.25px / (1 + var(--ui-glass-swell, 0))))
+    opacity(var(--ui-glass-on));
+
+  &:is([data-pressed], [data-moving], [data-held]) {
+    box-shadow:
+      0 0 0 0.5px oklch(0 0 0 / 0.3),
+      0 5px 12px -2px oklch(0 0 0 / 0.26);
+    --_ui-glass-kept: var(--_ui-glass-lens);
+  }
+
+  &[data-own-motion],
+  [data-scrolls] > & {
+    scale: none;
+  }
+}
+
+/* On the glass itself, and out of the layers, so that a product's tokens give way. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  html :is(.ui-glass, .ui-glass-sheer, .ui-glass-track) {
+    --ui-glass-primary: 100%;
+  }
+
+  html :is(.ui-glass, .ui-glass-sheer) {
+    --_ui-glass-around: none !important;
+    --_ui-glass-around-rim: none !important;
+    --ui-glass-sheen: 0 0 transparent !important;
+  }
+
+  html :is(.ui-glass, .ui-glass-sheer, .ui-glass-track):not(.ui-glass *) {
+    --ui-glass-tint: var(--color-ui-overlay);
+    --ui-glass-tint-hover: var(--color-ui-overlay);
+    --ui-glass-tint-floating: var(--color-ui-overlay);
+    --ui-glass-track: var(--color-ui-overlay);
+  }
+
+  html[data-ui-lens] :is(.ui-glass-clear, .ui-glass-solid) {
+    --ui-glass-on: 0 !important;
+
+    backdrop-filter: none !important;
+  }
+}

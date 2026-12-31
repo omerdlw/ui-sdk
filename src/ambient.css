@@ -1,0 +1,276 @@
+/*
+ * The colours of the SDK, and of its glass, out of the picture on screen. It
+ * reads what `@omerdlw/core/ambient` writes, and paints nothing:
+ * whatever has `data-ui-ambient` hands the roles down in the light it stands in.
+ */
+@layer base {
+  [data-ui-ambient] {
+    --_ui-ambient-colour: var(--ambient-presence, 0);
+    --_ui-ambient-presence: min(1, var(--_ui-ambient-colour) * 1.618);
+    /* A page holds little colour, and still has to be seen to have one. */
+    --_ui-ambient-tint: oklch(
+      from var(--ambient-page, var(--_ui-ambient-none)) l min(c * 1.85, 0.065) h
+    );
+    --_ui-ambient-page: var(--_ui-ambient-tint);
+    --_ui-ambient-white: oklch(
+      from var(--_ui-ambient-page) 1 min(c * 0.6, 0.035) h
+    );
+    --_ui-ambient-source: var(--_ui-ambient-tint);
+    --_ui-ambient-reach: 4.236;
+
+    --color-ui-background: var(--_ui-ambient-page);
+  }
+
+  /* The strongest colour of the picture in place of the hue of its page. */
+  [data-ui-ambient="vibrant"] {
+    --_ui-ambient-source: var(--ambient-vibrant, var(--_ui-ambient-page));
+    --_ui-ambient-reach: 1.2;
+  }
+
+  [data-ui-ambient]:is(.ui-dark, .ui-dark *) {
+    /* The page of the default look, while there is no picture. */
+    --_ui-ambient-none: oklch(0.17 0 0);
+    /*
+     * A dark page only hints at its colour: any more, and a red one is mud
+     * with pink words on it. What is chosen still takes the whole tint.
+     */
+    --_ui-ambient-page: oklch(from var(--_ui-ambient-tint) l min(c, 0.022) h);
+    --_ui-ambient-vivid: oklch(
+      from var(--_ui-ambient-source) 0.8 min(c * var(--_ui-ambient-reach), 0.17)
+        h
+    );
+    --_ui-ambient-glow: oklch(
+      from var(--_ui-ambient-page) 0.8 min(c * 2.618, 0.08) h
+    );
+    --_ui-ambient-accent: color-mix(
+      in oklab,
+      var(--_ui-ambient-vivid) calc(var(--_ui-ambient-colour) * 100%),
+      var(--color-ui-foreground)
+    );
+
+    --color-ui-foreground: oklch(
+      from var(--_ui-ambient-page) 1 min(c * 0.382, 0.015) h
+    );
+    --color-ui-foreground-muted: oklch(
+      from var(--_ui-ambient-page) 0.82 min(c * 1.4, 0.028) h
+    );
+    --color-ui-control: oklch(from var(--_ui-ambient-white) l c h / 0.06);
+    --color-ui-control-hover: oklch(from var(--_ui-ambient-white) l c h / 0.11);
+    --color-ui-control-active: oklch(
+      from var(--_ui-ambient-white) l c h / 0.16
+    );
+    --color-ui-raised: oklch(from var(--_ui-ambient-white) l c h / 0.16);
+    --color-ui-overlay: color-mix(
+      in oklab,
+      var(--_ui-ambient-white) 9%,
+      var(--_ui-ambient-page)
+    );
+    --color-ui-border: oklch(from var(--_ui-ambient-white) l c h / 0.09);
+    --color-ui-border-strong: oklch(from var(--_ui-ambient-white) l c h / 0.18);
+    --color-ui-primary: var(--_ui-ambient-accent);
+    --color-ui-primary-hover: oklch(
+      from var(--_ui-ambient-accent) calc(l + 0.05) c h
+    );
+    --color-ui-primary-foreground: oklch(
+      from var(--_ui-ambient-page) 0.2 min(c, 0.05) h
+    );
+    --color-ui-ring: color-mix(in oklab, var(--_ui-ambient-accent) 35%, white);
+
+    --ui-glass-light: color-mix(
+      in oklab,
+      var(--_ui-ambient-glow) calc(var(--_ui-ambient-presence) * 45%),
+      white
+    );
+    --ui-glass-tint: oklch(
+      from var(--_ui-ambient-glow) 0.34 calc(c * 0.7) h / 0.16
+    );
+    --ui-glass-tint-hover: oklch(
+      from var(--_ui-ambient-glow) 0.54 calc(c * 0.8) h / 0.3
+    );
+    --ui-glass-tint-floating: oklch(
+      from var(--_ui-ambient-page) 0.24 c h / 0.3
+    );
+    --ui-glass-track: oklch(from var(--_ui-ambient-page) 0.08 c h / 0.2);
+    --ui-glass-groove: oklch(from var(--_ui-ambient-white) l c h / 0.18);
+    --ui-glass-rest: oklch(from var(--_ui-ambient-white) l c h / 0.12);
+    --ui-glass-glow: oklch(from var(--_ui-ambient-glow) 0.9 c h / 0.24);
+    --ui-glass-muted: oklch(
+      from var(--_ui-ambient-page) 0.9 min(c * 1.2, 0.035) h
+    );
+    --ui-glass-accent: oklch(
+      from var(--_ui-ambient-accent) 0.94 calc(c * 0.6) h
+    );
+
+    /* The scene has colour of its own here: at four times, gold turns to mud. */
+    --ui-glass-tone: contrast(0.7) brightness(0.47) saturate(1.8);
+    /*
+     * White like the slider's. Without colour the track is white itself, and it
+     * takes the dark of the words on it.
+     */
+    --ui-glass-knob-chosen: color-mix(
+      in oklab,
+      var(--ui-glass-knob)
+        clamp(0%, (var(--_ui-ambient-colour) - 0.1) * 1000%, 100%),
+      var(--color-ui-primary-foreground)
+    );
+  }
+
+  [data-ui-ambient]:not(.ui-dark, .ui-dark *) {
+    --_ui-ambient-none: oklch(0.975 0 0);
+    --_ui-ambient-vivid: oklch(
+      from var(--_ui-ambient-source) 0.5 min(c * var(--_ui-ambient-reach), 0.17)
+        h
+    );
+    --_ui-ambient-glow: oklch(
+      from var(--_ui-ambient-page) 0.7 min(c * 2.618, 0.1) h
+    );
+    --_ui-ambient-accent: color-mix(
+      in oklab,
+      var(--_ui-ambient-vivid) calc(var(--_ui-ambient-presence) * 100%),
+      var(--color-ui-foreground)
+    );
+
+    --color-ui-foreground: oklch(
+      from var(--_ui-ambient-page) 0.2 min(c, 0.03) h
+    );
+    --color-ui-foreground-muted: oklch(
+      from var(--_ui-ambient-page) 0.43 min(c * 1.4, 0.05) h
+    );
+    --color-ui-control: oklch(from var(--_ui-ambient-glow) 0.3 c h / 0.07);
+    --color-ui-control-hover: oklch(
+      from var(--_ui-ambient-glow) 0.3 c h / 0.12
+    );
+    --color-ui-control-active: oklch(
+      from var(--_ui-ambient-glow) 0.3 c h / 0.17
+    );
+    --color-ui-overlay: oklch(
+      from var(--_ui-ambient-page) 0.985 calc(c * 0.3) h
+    );
+    --color-ui-border: oklch(from var(--_ui-ambient-glow) 0.3 c h / 0.12);
+    --color-ui-border-strong: oklch(
+      from var(--_ui-ambient-glow) 0.3 c h / 0.24
+    );
+    --color-ui-primary: var(--_ui-ambient-accent);
+    --color-ui-primary-hover: oklch(
+      from var(--_ui-ambient-accent) calc(l - 0.05) c h
+    );
+    --color-ui-primary-foreground: oklch(1 0 0);
+    --color-ui-ring: var(--_ui-ambient-accent);
+
+    --ui-glass-tint: oklch(
+      from var(--_ui-ambient-page) 0.99 calc(c * 0.35) h / 0.18
+    );
+    --ui-glass-tint-hover: oklch(
+      from var(--_ui-ambient-page) 0.99 calc(c * 0.35) h / 0.38
+    );
+    --ui-glass-tint-floating: oklch(
+      from var(--_ui-ambient-page) 0.99 calc(c * 0.35) h / 0.38
+    );
+    --ui-glass-track: oklch(
+      from var(--_ui-ambient-glow) 0.72 calc(c * 0.6) h / 0.2
+    );
+    --ui-glass-groove: oklch(from var(--_ui-ambient-glow) 0.25 c h / 0.14);
+    --ui-glass-muted: oklch(
+      from var(--_ui-ambient-page) 0.25 min(c * 1.2, 0.04) h
+    );
+    --ui-glass-accent: oklch(from var(--_ui-ambient-accent) 0.4 c h);
+  }
+
+  /*
+   * Without glass a control is a breath of white, and a picture swallows it. So
+   * it frosts what is behind it. Glass does this by itself, and never blurs.
+   */
+  [data-ui-ambient] {
+    --ui-ambient-frost: blur(16px) contrast(0.344) brightness(1.473) saturate(2);
+  }
+
+  [data-ui-ambient]:is(.ui-dark, .ui-dark *) {
+    --ui-ambient-frost: blur(16px) contrast(0.7) brightness(0.34) saturate(1.8);
+  }
+
+  /* A plate for words that have no surface of their own, like a list of pages. */
+  [data-ui-ambient] .ui-ambient-frost,
+  [data-ui-ambient]
+    [data-part]:is(
+      .bg-ui-control,
+      .bg-ui-control-active,
+      .bg-ui-danger\/15,
+      .ui\:bg-ui-control,
+      .ui\:bg-ui-danger\/15
+    ):not(
+      .ui-glass,
+      .ui-glass-sheer,
+      .ui-glass-track,
+      .bg-ui-overlay *,
+      .ui-ambient-frost *,
+      [data-part="avatar"],
+      [data-part="image"]
+    ) {
+    --color-ui-foreground-muted: var(
+      --ui-glass-muted,
+      var(--color-ui-foreground)
+    );
+
+    -webkit-backdrop-filter: var(--ui-ambient-frost);
+    backdrop-filter: var(--ui-ambient-frost);
+  }
+
+  /* Dark on a bright picture it would melt into it. */
+  [data-ui-ambient]:not(.ui-dark, .ui-dark *)
+    [data-part]:is(.bg-ui-control, .ui\:bg-ui-control):not(
+      .ui-glass,
+      .ui-glass-sheer,
+      .ui-glass-track,
+      .bg-ui-overlay *,
+      .ui-ambient-frost *,
+      [data-part="avatar"],
+      [data-part="image"]
+    ) {
+    --color-ui-control: oklch(from var(--color-ui-overlay) l c h / 0.5);
+    --color-ui-control-hover: oklch(from var(--color-ui-overlay) l c h / 0.72);
+  }
+
+  /* Red on red needs more under it than a blur. */
+  [data-ui-ambient]
+    [data-part]:is(.bg-ui-danger\/15, .ui\:bg-ui-danger\/15):not(
+      .ui-glass,
+      .bg-ui-overlay *
+    ) {
+    --_ui-ambient-red: 6%;
+
+    background-image: linear-gradient(
+      color-mix(
+          in oklab,
+          color-mix(
+              in oklab,
+              var(--color-ui-danger) var(--_ui-ambient-red),
+              var(--color-ui-overlay)
+            )
+            94%,
+          transparent
+        )
+        0 100%
+    );
+  }
+
+  [data-ui-ambient]
+    [data-part]:is(.bg-ui-danger\/15, .ui\:bg-ui-danger\/15)[data-hovered]:not(
+      .ui-glass,
+      .bg-ui-overlay *
+    ) {
+    --_ui-ambient-red: 12%;
+  }
+
+  [data-ui-ambient] .ui-ambient-frost {
+    background-color: color-mix(
+      in oklab,
+      var(--color-ui-overlay) 45%,
+      transparent
+    );
+  }
+
+  /* They stand on pictures under glass too, where nothing may blur. */
+  [data-ui-ambient] [data-part]:is([data-part="avatar"], [data-part="image"]) {
+    --color-ui-control: var(--color-ui-overlay);
+  }
+}

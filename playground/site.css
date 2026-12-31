@@ -1,0 +1,157 @@
+@import "./styles.css";
+
+@import "./look.css";
+
+@layer base {
+  :root {
+    --panel: oklch(0.955 0 0);
+    --raised: oklch(0.915 0 0);
+    --line: oklch(0 0 0 / 0.1);
+    --faint: oklch(0.55 0 0);
+    --solid: oklch(0.2 0 0);
+    --on-solid: oklch(0.975 0 0);
+    --code: oklch(0.25 0 0);
+    --prose: oklch(0.35 0 0);
+    --strong: oklch(0.1 0 0);
+    --dot: oklch(0 0 0 / 0.07);
+    --mono: ui-monospace, "SF Mono", Menlo, monospace;
+  }
+
+  .ui-dark {
+    --panel: #111111;
+    --raised: #1a1a1a;
+    --line: #ffffff14;
+    --faint: #7a7a7a;
+    --solid: #ededed;
+    --on-solid: #0a0a0a;
+    --code: #d4d4d4;
+    --prose: #c4c4c4;
+    --strong: #ffffff;
+    --dot: #ffffff0d;
+  }
+
+  html.ui-dark:not([data-ui-ambient]) {
+    --color-ui-background: #0a0a0a;
+    --color-ui-foreground: #ededed;
+    --color-ui-foreground-muted: #9b9b9b;
+  }
+
+  html.ui-dark:not([data-ui-ambient]):not(:has(.site-glass)) {
+    --color-ui-control: #1a1a1a;
+    --color-ui-control-hover: #252525;
+    --color-ui-border: #ffffff14;
+    --color-ui-primary: #ededed;
+    --color-ui-primary-foreground: #0a0a0a;
+  }
+
+  /* In the light of a picture the guide's own surfaces take it on too. */
+  [data-ui-ambient] {
+    --panel: var(--color-ui-control);
+    --raised: var(--color-ui-control);
+    --line: var(--color-ui-border);
+  }
+
+  /* On glass the guide has a colour, as grey shows little of what glass does. */
+  html:not([data-ui-ambient]):has(.site-glass) {
+    --color-ui-primary: oklch(0.55 0.2 258);
+    --color-ui-primary-hover: oklch(0.5 0.2 258);
+    --color-ui-primary-foreground: oklch(1 0 0);
+    --ui-glass-accent: oklch(0.52 0.21 260);
+  }
+
+  html.ui-dark:not([data-ui-ambient]):has(.site-glass) {
+    --ui-glass-accent: oklch(0.8 0.12 245);
+  }
+
+  html {
+    scroll-padding-top: 5.5rem;
+    background: var(--color-ui-background);
+    color: var(--color-ui-foreground);
+  }
+}
+
+/* What only this site has: room for side panels, and a stage over pictures. */
+@layer components {
+  .shell .side {
+    top: var(--ui-panel-top, 0px);
+    height: calc(
+      100dvh - var(--ui-panel-top, 0px) - var(--ui-panel-bottom, 0px)
+    );
+  }
+
+  .shell .bar {
+    top: var(--ui-panel-top, 0px);
+  }
+
+  .demo-frame {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 18px;
+    background: radial-gradient(
+        circle at 1px 1px,
+        var(--dot) 1px,
+        transparent 0
+      )
+      0 0 / 22px 22px;
+  }
+
+  @media (max-width: 900px) {
+    .shell .side {
+      top: calc(var(--ui-panel-top, 0px) + 57px);
+      height: auto;
+    }
+  }
+  .site-moving {
+    --site-sky: oklch(0.74 0.13 235);
+    --site-dusk: oklch(0.72 0.17 320);
+    --site-sun: oklch(0.84 0.13 75);
+
+    background-image: linear-gradient(
+      115deg,
+      var(--site-sky),
+      var(--site-dusk),
+      var(--site-sun)
+    );
+  }
+
+  /* Stripes, since a slow gradient hides whether glass follows. */
+  .site-moving {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+  }
+
+  /* Moved as a layer. Moving a background paints the whole stage on every frame. */
+  .site-moving::before {
+    position: absolute;
+    inset: 0 -100% 0 0;
+    z-index: -1;
+    background-image: repeating-linear-gradient(
+      115deg,
+      transparent 0 36px,
+      oklch(1 0 0 / 0.28) 36px 72px
+    );
+    content: "";
+    animation: site-moving 12s linear infinite alternate;
+  }
+
+  .ui-dark .site-moving {
+    --site-sky: oklch(0.5 0.15 255);
+    --site-dusk: oklch(0.46 0.19 320);
+    --site-sun: oklch(0.6 0.16 50);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site-moving::before {
+      animation: none;
+    }
+  }
+}
+
+@keyframes site-moving {
+  to {
+    transform: translateX(-50%);
+  }
+}

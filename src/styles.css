@@ -1,0 +1,91 @@
+@source "./{components,core,system}";
+@source "./*.js";
+
+/*
+ * A default of the SDK weighs nothing, so that any class of a product beats it,
+ * whether or not the merger knows the name. It is written first, before the
+ * states (`ui:data-hovered:`), which then weigh as much as a product's own.
+ */
+@custom-variant ui (:where(&));
+
+@theme static {
+  /* A step under white, so that what is white, and light on it, stands out. */
+  --color-ui-background: oklch(0.975 0 0);
+  --color-ui-foreground: oklch(0.2 0 0);
+  --color-ui-foreground-muted: oklch(0.45 0 0);
+  --color-ui-control: oklch(0 0 0 / 0.05);
+  --color-ui-control-hover: oklch(0 0 0 / 0.09);
+  --color-ui-control-active: oklch(0 0 0 / 0.14);
+  --color-ui-raised: oklch(1 0 0);
+  --color-ui-overlay: oklch(1 0 0);
+  --color-ui-border: oklch(0 0 0 / 0.1);
+  --color-ui-border-strong: oklch(0 0 0 / 0.2);
+  --color-ui-primary: oklch(0.22 0 0);
+  --color-ui-primary-hover: oklch(0.32 0 0);
+  --color-ui-primary-foreground: oklch(0.98 0 0);
+  --color-ui-danger: oklch(0.52 0.19 27);
+  --color-ui-ring: oklch(0.35 0 0);
+  --color-ui-rating: oklch(0.68 0.16 62);
+  --color-ui-backdrop: oklch(0 0 0);
+
+  --animate-ui-sweep: ui-sweep 1.4s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+
+  @keyframes ui-sweep {
+    from {
+      translate: calc(var(--ui-way, 1) * -100%);
+    }
+    to {
+      translate: calc(var(--ui-way, 1) * 250%);
+    }
+  }
+
+  --animate-ui-blink: ui-blink 1.1s step-end infinite;
+
+  @keyframes ui-blink {
+    50% {
+      opacity: 0;
+    }
+  }
+
+  --radius-ui-xs: 6px;
+  --radius-ui-sm: 8px;
+  --radius-ui-md: 10px;
+  --radius-ui-lg: 12px;
+
+  --spacing-ui-xs: 1.5rem;
+  --spacing-ui-sm: 2rem;
+  --spacing-ui-md: 2.5rem;
+  --spacing-ui-lg: 3rem;
+
+  --text-ui-xs: 0.6875rem;
+  --text-ui-xs--line-height: 1rem;
+  --text-ui-sm: 0.75rem;
+  --text-ui-sm--line-height: 1rem;
+  --text-ui-md: 0.875rem;
+  --text-ui-md--line-height: 1.25rem;
+  --text-ui-lg: 1rem;
+  --text-ui-lg--line-height: 1.5rem;
+}
+
+@layer base {
+  .ui-dark {
+    color-scheme: dark;
+
+    --color-ui-background: oklch(0.17 0 0);
+    --color-ui-foreground: oklch(0.97 0 0);
+    --color-ui-foreground-muted: oklch(0.75 0 0);
+    --color-ui-control: oklch(1 0 0 / 0.07);
+    --color-ui-control-hover: oklch(1 0 0 / 0.12);
+    --color-ui-control-active: oklch(1 0 0 / 0.17);
+    --color-ui-raised: oklch(1 0 0 / 0.16);
+    --color-ui-overlay: oklch(0.24 0 0);
+    --color-ui-border: oklch(1 0 0 / 0.1);
+    --color-ui-border-strong: oklch(1 0 0 / 0.2);
+    --color-ui-primary: oklch(0.95 0 0);
+    --color-ui-primary-hover: oklch(0.87 0 0);
+    --color-ui-primary-foreground: oklch(0.2 0 0);
+    --color-ui-danger: oklch(0.77 0.13 22);
+    --color-ui-ring: oklch(0.88 0 0);
+    --color-ui-rating: oklch(0.82 0.16 80);
+  }
+}

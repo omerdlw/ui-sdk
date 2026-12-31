@@ -1,0 +1,4 @@
+@import "tailwindcss";
+@import "@omerdlw/ui-sdk/styles.css";
+@import "@omerdlw/ui-sdk/liquid.css";
+@import "@omerdlw/ui-sdk/ambient.css";

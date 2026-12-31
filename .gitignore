@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+*.tgz
+__screenshots__/
+.vitest-attachments/
+/site/
+
+CLAUDE.md
+.claude/
+**/docs/superpowers/
+YAPILACAKLAR.md
+.env
+.env.local
